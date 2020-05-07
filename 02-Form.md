@@ -82,7 +82,7 @@ let schema = [
 
 - mode 表单模式，默认为submit，search对应行内表单，preview不展示底部按钮
 - value 设置表单项默认值，需配合name字段使用
-- children 设置组件的子级，除了数组还支持基本数据类型，也可以是函数
+- children 设置组件的子级，除了数组还支持基本数据类型，也可以是函数，支持异步加载
 
 组件会与v-model中的值进行绑定，只需要预览时可直接通过name获取对应的值，但是name不支持嵌套对象值的获取。如有类似需求，可以通过children的工厂函数自行获取。
 
@@ -158,3 +158,74 @@ validate中的trigger有blur和change两个值，默认为blur，组件基于此
 
 ![表单验证](https://ae01.alicdn.com/kf/Hf8e34989a8614fefbc1098c55f92cc2ab.jpg)
 
+### 嵌套表单
+
+- itemMultiple 是否为嵌套表单，开启后会遍历children中的节点
+
+``` javascript
+<template>
+  <form-create v-model="form" :schema="schema" @submit="handleSubmit" />
+</template>
+<script>
+  export default {
+    data() {
+      return {
+        form: {},
+
+        list: [],
+
+        schema: [
+          { node: 'el-input', label: '姓名', name: 'name',
+            validate: { required: true, type: 'string', min: 2, max: 30, trigger: 'blur' },
+            message: { required: '姓名不能为空' }
+          },
+          { node: 'el-select', label: '性别', name: 'gender',
+            validate: { required: true, type: 'number', trigger: 'change' },
+            children: [
+              { node: 'el-option', props: { label: '男', value: 1 } },
+              { node: 'el-option', props: { label: '女', value: 2 } }
+            ]
+          },
+          { itemMultiple: true, label: '职务信息', children: [
+            { node: 'el-select', label: '所在部门', name: 'department',
+              validate: { required: true, type: 'number', trigger: 'change' },
+              children: () => this.list.map((i) => ({ node: 'el-option', props: { label: i.label, value: i.value } })),
+              methods: {
+                focus: () => {
+                  if( this.list.length > 0 ) return false
+                  setTimeout(() => {
+                    this.list = [
+                      { label: '研发部', value: 1 },
+                      { label: '市场部', value: 2 },
+                      { label: '管理处', value: 3 }
+                    ]
+                  }, 500)
+                }
+              }
+            },
+            { node: 'el-date-picker', label: '入职时间', name: 'hiredate',
+              validate: { required: true, trigger: 'change' },
+              props: {
+                type: 'date',
+                valueFormat: 'yyyy-MM-dd',
+                pickerOptions: {
+                  disabledDate: (time) => time.getTime() > Date.now()
+                }
+              }
+            }
+          ] }
+        ]
+      }
+    },
+    methods: {
+      handleSubmit(form) {
+        console.log(form)
+      }
+    }
+  }
+</script>
+```
+
+效果预览：
+
+![嵌套表单](https://ae01.alicdn.com/kf/H41af516f10684748a8be9bbe056487ffs.jpg)
