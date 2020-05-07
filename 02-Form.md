@@ -74,9 +74,45 @@ let schema = [
 </script>
 
 ```
-预览：
+效果预览：
 
 ![基础表单](https://ae01.alicdn.com/kf/H220a086defc048f2aa3086fba5bb49dbk.jpg)
+
+### 预览表单
+
+- mode 表单模式，默认为submit，search对应行内表单，preview不展示底部按钮
+- value 设置表单项默认值，需配合name字段使用
+- children 设置组件的子级，除了数组还支持基本数据类型，也可以是函数
+
+组件会与v-model中的值进行绑定，只需要预览时可直接通过name获取对应的值，但是name不支持嵌套对象值的获取。如有类似需求，可以通过children的工厂函数自行获取。
+
+``` javascript
+<template>
+  <form-create mode="preview" v-model="form" :schema="schema" />
+</template>
+<script>
+  export default {
+    data() {
+      return {
+        form: {
+          name: '张三',
+          gender: 1
+        },
+        schema: [
+          { label: '姓名', name: 'name' },
+          { label: '性别', children: ({ form }) => form.gender === 1 ? '男' : '女' },
+          { label: '采集点', name: 'point', value: 'xxx照相馆' },
+          { label: '采集时间', children: '2020-05-07 15:23:59' }
+        ]
+      }
+    }
+  }
+</script>
+```
+
+效果预览：
+
+![预览表单](https://ae01.alicdn.com/kf/H2adc1c3764bc4ea4b1752427de9a57ffC.jpg)
 
 ### 表单验证
 
@@ -118,7 +154,7 @@ validate中的trigger有blur和change两个值，默认为blur，组件基于此
 </script>
 
 ```
-预览：
+效果预览：
 
 ![表单验证](https://ae01.alicdn.com/kf/Hf8e34989a8614fefbc1098c55f92cc2ab.jpg)
 
