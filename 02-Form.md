@@ -15,7 +15,7 @@ let schema = [
       { node: 'el-option', props: { label: '男', value: 1 } },
       { node: 'el-option', props: { label: '女', value: 2 } }
     ]
-  }
+  },
   { node: AvatarUpload, label: '头像', name: 'avatar' }
 ]
 ```
@@ -255,7 +255,7 @@ element-form-create针对除了会引起页面重新渲染的字段以外，比�
               { node: 'el-option', props: { label: '已婚', value: 1 } },
               { node: 'el-option', props: { label: '未婚', value: 0 } }
             ]
-          }
+          },
           { itemMultiple: true, label: '职务信息', children: [
             { node: 'el-select', label: '所在部门', name: 'department',
               validate: { required: true, type: 'number', trigger: 'change' },
