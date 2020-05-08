@@ -158,11 +158,65 @@ validate中的trigger有blur和change两个值，默认为blur，组件基于此
 
 ![表单验证](https://ae01.alicdn.com/kf/Hf8e34989a8614fefbc1098c55f92cc2ab.jpg)
 
+### 表单联动
+
+element-form-create针对除了会引起页面重新渲染的字段以外，比如node/name/multiple/itemMultiple等，都提供了以工厂函数调用的形式，用以实现表单联动。
+
+- isShow 效果同v-if
+- methods 组件的方法，可获取组件内部向上emit的值，同时element-form-create对组件方法进行了改写，可在对象中获取到form表单值集合和修改
+
+``` javascript
+<template>
+  <form-create v-model="form" :schema="schema" @submit="handleSubmit" />
+</template>
+<script>
+  export default {
+    data() {
+      return {
+        form: {},
+        schema: [
+          { node: 'el-input', label: '姓名', name: 'name',
+            validate: { required: true, type: 'string', min: 2, max: 30, trigger: 'blur' },
+            message: { required: '姓名不能为空' }
+          },
+          { node: 'el-select', label: '性别', name: 'gender',
+            validate: { required: true, type: 'number', trigger: 'change' },
+            children: [
+              { node: 'el-option', props: { label: '男', value: 1 } },
+              { node: 'el-option', props: { label: '女', value: 2 } }
+            ],
+            methods: {
+              change: ({ form, value }) => {
+                value === 1 ? form.married = null : null
+              }
+            }
+          },
+          { isShow: ({ form }) => form.gender === 2,
+            node: 'el-select', label: '婚姻状况', name: 'married',
+            validate: { required: true, type: 'number', trigger: 'change' },
+            props: { clearable: true },
+            children: [
+              { node: 'el-option', props: { label: '已婚', value: 1 } },
+              { node: 'el-option', props: { label: '未婚', value: 0 } }
+            ]
+          }
+        ]
+      }
+    },
+    methods: {
+      handleSubmit(form) {
+        console.log(form)
+      }
+    }
+  }
+</script>
+```
+
 ### 嵌套表单
 
 - itemMultiple 是否为嵌套表单，开启后会遍历children中的节点
 - children 组件的子级，当children为工厂函数时，支持异步加载数据
-- methods 组件的方法，可获取组件内部向上emit的值，同时element-form-create对组件方法进行了改写，可在对象中获取到form表单值集合和修改。
+- methods 组件的方法
 
 ``` javascript
 <template>
