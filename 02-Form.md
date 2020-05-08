@@ -82,7 +82,7 @@ let schema = [
 
 - mode 表单模式，默认为submit，search对应行内表单，preview不展示底部按钮
 - value 设置表单项默认值，需配合name字段使用
-- children 设置组件的子级，除了数组还支持基本数据类型，也可以是函数，支持异步加载
+- children 设置组件的子级，除了数组还支持基本数据类型，也可以是工厂函数
 
 组件会与v-model中的值进行绑定，只需要预览时可直接通过name获取对应的值，但是name不支持嵌套对象值的获取。如有类似需求，可以通过children的工厂函数自行获取。
 
@@ -161,6 +161,8 @@ validate中的trigger有blur和change两个值，默认为blur，组件基于此
 ### 嵌套表单
 
 - itemMultiple 是否为嵌套表单，开启后会遍历children中的节点
+- children 组件的子级，当children为工厂函数时，支持异步加载数据
+- methods 组件的方法，可获取组件内部向上emit的值，同时element-form-create对组件方法进行了改写，可在对象中获取到form表单值集合和修改。
 
 ``` javascript
 <template>
