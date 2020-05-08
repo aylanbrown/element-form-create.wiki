@@ -227,9 +227,7 @@ element-form-create针对除了会引起页面重新渲染的字段以外，比�
     data() {
       return {
         form: {},
-
         list: [],
-
         schema: [
           { node: 'el-input', label: '姓名', name: 'name',
             validate: { required: true, type: 'string', min: 2, max: 30, trigger: 'blur' },
